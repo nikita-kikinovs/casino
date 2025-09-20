@@ -1,0 +1,5 @@
+apiVersion: v2
+name: casino
+version: 0.1.0
+description: Helm chart for the casino API, worker, and frontend
+appVersion: "0.1.0"

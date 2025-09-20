@@ -1,0 +1,25 @@
+# frozen_string_literal: true
+
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS", 5) %>
+  timeout: 5000
+  host: <%= ENV["POSTGRES_HOST"] if ENV["POSTGRES_HOST"].present? %>
+  username: <%= ENV.fetch("POSTGRES_USER", "postgres") %>
+  password: <%= ENV.fetch("POSTGRES_PASSWORD", "") %>
+
+development:
+  <<: *default
+  database: <%= ENV.fetch("POSTGRES_DB", "casino_api_development") %>
+
+test:
+  <<: *default
+  database: <%= ENV.fetch("POSTGRES_TEST_DB", "casino_api_test") %>
+
+production:
+  <<: *default
+  url: <%= ENV["DATABASE_URL"] if ENV["DATABASE_URL"].present? %>
+  database: <%= ENV.fetch("POSTGRES_DB", "casino_api_production") %>
+  username: <%= ENV.fetch("POSTGRES_USER", "casino") %>
+  password: <%= ENV.fetch("POSTGRES_PASSWORD", "") %>

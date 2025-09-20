@@ -1,0 +1,40 @@
+global:
+  environment: development
+
+api:
+  replicas: 1
+  image:
+    tag: dev
+  ingress:
+    hosts:
+      - host: casino.dev.local
+        paths:
+          - path: /
+            pathType: Prefix
+    tls: []
+
+worker:
+  replicas: 1
+
+frontend:
+  replicas: 1
+  image:
+    tag: dev
+  env:
+    VITE_API_BASE_URL: http://localhost:3000/api/v1
+  ingress:
+    hosts:
+      - host: play.dev.local
+        paths:
+          - path: /
+            pathType: Prefix
+    tls: []
+
+hpa:
+  enabled: false
+
+externalSecrets:
+  enabled: false
+
+migrationJob:
+  enabled: true

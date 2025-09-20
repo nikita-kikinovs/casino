@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+POSTGRES_CONTAINER="casino-pg-test"
+RUBY_IMAGE="ruby:3.3.5"
+POSTGRES_IMAGE="postgres:16-alpine"
+
+cleanup() {
+  docker rm -f "$POSTGRES_CONTAINER" >/dev/null 2>&1 || true
+}
+
+trap cleanup EXIT
+
+if ! docker run --rm -d --name "$POSTGRES_CONTAINER" \
+  -e POSTGRES_PASSWORD=password \
+  -e POSTGRES_DB=casino_api_test \
+  "$POSTGRES_IMAGE" >/dev/null
+then
+  echo "Failed to start PostgreSQL container" >&2
+  exit 1
+fi
+
+until docker exec "$POSTGRES_CONTAINER" pg_isready -U postgres >/dev/null 2>&1; do
+  sleep 1
+done
+
+docker run --rm --name casino-api-test --link "$POSTGRES_CONTAINER":db \
+  -v "$ROOT_DIR":/app -w /app/api \
+  -e DATABASE_URL=postgres://postgres:password@db:5432/casino_api_test \
+  -e REDIS_URL=redis://localhost:6379/0 \
+  -e RAILS_ENV=test \
+  "$RUBY_IMAGE" bash -lc "\
+    gem install bundler:2.5.22 >/dev/null && \
+    bundle config set path vendor/bundle && \
+    bundle install --jobs 4 >/dev/null && \
+    bundle exec rails db:drop db:create db:migrate && \
+    bundle exec rspec"

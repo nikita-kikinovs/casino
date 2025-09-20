@@ -1,0 +1,62 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "casino.fullname" . }}-api
+  labels:
+    {{- include "casino.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.api.replicas }}
+  selector:
+    matchLabels:
+      {{- include "casino.selectorLabels" . | nindent 6 }}
+      component: api
+  template:
+    metadata:
+      labels:
+        {{- include "casino.selectorLabels" . | nindent 8 }}
+        component: api
+    spec:
+      {{- with .Values.global.pullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: api
+          image: {{ printf "%s/%s:%s" (.Values.global.imageRegistry | default "") .Values.api.image.repository .Values.api.image.tag | trimPrefix "/" }}
+          imagePullPolicy: {{ .Values.api.image.pullPolicy }}
+          envFrom:
+            - configMapRef:
+                name: {{ include "casino.fullname" . }}-config
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: {{ if .Values.externalSecrets.enabled }}{{ include "casino.fullname" . }}-secrets{{ else }}{{ include "casino.fullname" . }}-inline{{ end }}
+                  key: DATABASE_URL
+            - name: REDIS_URL
+              valueFrom:
+                secretKeyRef:
+                  name: {{ if .Values.externalSecrets.enabled }}{{ include "casino.fullname" . }}-secrets{{ else }}{{ include "casino.fullname" . }}-inline{{ end }}
+                  key: REDIS_URL
+            - name: DEVISE_JWT_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ if .Values.externalSecrets.enabled }}{{ include "casino.fullname" . }}-secrets{{ else }}{{ include "casino.fullname" . }}-inline{{ end }}
+                  key: DEVISE_JWT_SECRET_KEY
+          ports:
+            - containerPort: 3000
+              name: http
+          readinessProbe:
+            httpGet:
+              path: {{ .Values.api.readinessProbe.path }}
+              port: {{ .Values.api.readinessProbe.port }}
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: {{ .Values.api.livenessProbe.path }}
+              port: {{ .Values.api.livenessProbe.port }}
+            initialDelaySeconds: 30
+            periodSeconds: 20
+          resources:
+            {{- toYaml .Values.api.resources | nindent 12 }}

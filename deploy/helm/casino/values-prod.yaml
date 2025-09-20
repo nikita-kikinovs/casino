@@ -1,0 +1,36 @@
+api:
+  image:
+    tag: latest
+  replicas: 3
+  ingress:
+    hosts:
+      - host: casino.prod.example.com
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: casino-prod-tls
+        hosts:
+          - casino.prod.example.com
+
+frontend:
+  image:
+    tag: latest
+  replicas: 3
+  ingress:
+    hosts:
+      - host: play.prod.example.com
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: casino-frontend-prod-tls
+        hosts:
+          - play.prod.example.com
+
+worker:
+  replicas: 2
+
+hpa:
+  enabled: true
+  maxReplicas: 12

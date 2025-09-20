@@ -1,0 +1,17 @@
+# Node
+frontend/node_modules
+frontend/dist
+
+# Ruby
+api/log
+api/tmp
+api/vendor/bundle
+api/storage
+
+# Editor
+.DS_Store
+.idea
+.vscode
+
+# Coverage
+coverage

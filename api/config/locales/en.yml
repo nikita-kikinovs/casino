@@ -1,0 +1,25 @@
+en:
+  api:
+    errors:
+      unauthorized: "You need to sign in or sign up before continuing."
+      invalid_totp: "Two-factor authentication code is invalid."
+      missing_totp: "Two-factor authentication code is required."
+      insufficient_funds: "Insufficient wallet balance."
+    bets:
+      placed: "Bet successfully placed."
+      cancelled: "Bet cancelled."
+  activerecord:
+    models:
+      user: "User"
+      wallet: "Wallet"
+      bet: "Bet"
+    attributes:
+      user:
+        preferred_locale: "Preferred locale"
+      bet:
+        amount_cents: "Bet amount"
+        odds: "Odds"
+  devise:
+    mailer:
+      confirmation_instructions:
+        subject: "Confirm your Casino account"

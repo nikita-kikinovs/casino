@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "casino.fullname" . }}-config
+  labels:
+    {{- include "casino.labels" . | nindent 4 }}
+data:
+  RAILS_LOG_TO_STDOUT: {{ default "true" .Values.api.env.RAILS_LOG_TO_STDOUT | quote }}
+  RAILS_SERVE_STATIC_FILES: {{ default "true" .Values.api.env.RAILS_SERVE_STATIC_FILES | quote }}
