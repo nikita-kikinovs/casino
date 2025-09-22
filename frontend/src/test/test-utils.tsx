@@ -30,6 +30,7 @@ const stubUser = {
 const defaultAuthValue: AuthContextValue = {
   user: null,
   tokens: null,
+  expiresAt: null,
   isAuthenticated: false,
   isLoading: false,
   signIn: async () => ({ user: stubUser, tokens: tokenStub }),

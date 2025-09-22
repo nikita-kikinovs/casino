@@ -1,4 +1,4 @@
-import { ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { act } from 'react'
 import { render, screen, waitFor } from '@testing-library/react'
 import { vi, describe, it, beforeEach, afterEach, expect } from 'vitest'
