@@ -23,6 +23,7 @@ Rails.application.routes.draw do
 
       resource :profile, only: :show
       resource :wallet, only: :show
+      resource :dashboard, only: :show, controller: :dashboard
 
       resources :games, only: %i[index show], param: :slug
       resources :bets, only: %i[index show create] do

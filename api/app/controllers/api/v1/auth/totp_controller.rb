@@ -19,7 +19,7 @@ module Api
         end
 
         def verify
-          Auth::TotpVerifier.verify!(
+          ::Auth::TotpVerifier.verify!(
             user: current_user,
             totp_code: params.require(:code),
             backup_code: nil
@@ -27,7 +27,7 @@ module Api
           current_user.update!(otp_enabled: true)
 
           render json: {message: "2FA verified", otp_enabled: true}
-        rescue Auth::Errors::InvalidTotp, Auth::Errors::MissingTotp => e
+        rescue ::Auth::Errors::InvalidTotp, ::Auth::Errors::MissingTotp => e
           render_error(status: :unprocessable_entity, code: "invalid_totp", message: e.message)
         end
 

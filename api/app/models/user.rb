@@ -81,7 +81,8 @@ class User < ApplicationRecord
   end
 
   def jwt_payload
-    super.merge(
+    base_payload = defined?(super) ? super : {}
+    base_payload.merge(
       role: role,
       otp_enabled: otp_enabled?,
       jti: jwt_jti

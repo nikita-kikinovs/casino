@@ -8,7 +8,7 @@ module Api
 
         def create
           self.resource = warden.authenticate!(auth_options)
-          Auth::TotpVerifier.verify!(
+          ::Auth::TotpVerifier.verify!(
             user: resource,
             totp_code: params[:totp_code],
             backup_code: params[:backup_code]
@@ -16,21 +16,21 @@ module Api
           resource.rotate_jwt_jti!
           sign_in(resource_name, resource)
           token = request.env["warden-jwt_auth.token"]
-          refresh_bundle = Auth::RefreshTokenService.issue!(
+          refresh_bundle = ::Auth::RefreshTokenService.issue!(
             user: resource,
-            client_identifier: Auth::ClientIdentifier.from(request),
+            client_identifier: ::Auth::ClientIdentifier.from(request),
             ip: request.remote_ip,
             user_agent: request.user_agent
           )
 
           render_session(resource, token, refresh_bundle, status: :created)
-        rescue Auth::Errors::MissingTotp, Auth::Errors::InvalidTotp => e
+        rescue ::Auth::Errors::MissingTotp, ::Auth::Errors::InvalidTotp => e
           render_error(status: :unauthorized, code: "totp_required", message: e.message)
         end
 
         def destroy
           refresh_token = params[:refresh_token]
-          Auth::RefreshTokenService.revoke!(refresh_token) if refresh_token.present?
+          ::Auth::RefreshTokenService.revoke!(refresh_token) if refresh_token.present?
           sign_out(resource_name)
           render json: {message: "Signed out"}, status: :ok
         end

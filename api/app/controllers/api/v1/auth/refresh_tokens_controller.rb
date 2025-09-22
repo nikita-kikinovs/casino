@@ -7,19 +7,19 @@ module Api
         def create
           refresh_token = params.require(:refresh_token)
           csrf_token = request.headers["X-CSRF-Token"] || params[:csrf_token]
-          raise Auth::Errors::InvalidRefreshToken, "Missing CSRF token" if csrf_token.blank?
+          raise ::Auth::Errors::InvalidRefreshToken, "Missing CSRF token" if csrf_token.blank?
 
-          record = Auth::RefreshTokenService.locate_active_token(refresh_token)
-          raise Auth::Errors::InvalidRefreshToken, "Invalid refresh token" unless record
-          raise Auth::Errors::InvalidRefreshToken, "CSRF token mismatch" unless record.matches_csrf?(csrf_token)
+          record = ::Auth::RefreshTokenService.locate_active_token(refresh_token)
+          raise ::Auth::Errors::InvalidRefreshToken, "Invalid refresh token" unless record
+          raise ::Auth::Errors::InvalidRefreshToken, "CSRF token mismatch" unless record.matches_csrf?(csrf_token)
 
           user = record.user
           user.rotate_jwt_jti!
-          access_token = Auth::AccessTokenService.issue(user)
-          new_bundle = Auth::RefreshTokenService.rotate!(
+          access_token = ::Auth::AccessTokenService.issue(user)
+          new_bundle = ::Auth::RefreshTokenService.rotate!(
             refresh_token: refresh_token,
             user: user,
-            client_identifier: Auth::ClientIdentifier.from(request),
+            client_identifier: ::Auth::ClientIdentifier.from(request),
             ip: request.remote_ip,
             user_agent: request.user_agent
           )
@@ -28,7 +28,7 @@ module Api
           response.set_header("X-CSRF-Token", new_bundle[:csrf_token]) if new_bundle[:csrf_token]
 
           render json: payload_for(user, access_token, new_bundle), status: :ok
-        rescue Auth::Errors::InvalidRefreshToken, Auth::Errors::ExpiredRefreshToken => e
+        rescue ::Auth::Errors::InvalidRefreshToken, ::Auth::Errors::ExpiredRefreshToken => e
           render_error(status: :unauthorized, code: "invalid_refresh_token", message: e.message)
         rescue ActionController::ParameterMissing => e
           render_error(status: :bad_request, code: "invalid_request", message: e.message)

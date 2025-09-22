@@ -11,14 +11,16 @@ module Auth
         refresh_token = SecureRandom.hex(32)
         csrf_token = SecureRandom.hex(16)
 
-        user.user_refresh_tokens.create!(
+        record = user.user_refresh_tokens.find_or_initialize_by(client_identifier: client_identifier)
+        record.assign_attributes(
           token_digest: UserRefreshToken.digest_for(refresh_token),
           csrf_token_digest: UserRefreshToken.digest_for(csrf_token),
-          client_identifier: client_identifier,
           expires_at: Time.current + DEFAULT_TTL,
+          revoked_at: nil,
           last_sign_in_ip: ip,
           user_agent: user_agent
         )
+        record.save!
 
         {refresh_token: refresh_token, csrf_token: csrf_token}
       end
