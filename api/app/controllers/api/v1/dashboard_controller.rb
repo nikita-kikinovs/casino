@@ -39,7 +39,7 @@ module Api
       def aggregate_totals
         bets = current_user.bets
         {
-          winnings: bets.where(status: 'won').sum(:payout_cents),
+          winnings: bets.where(status: "won").sum(:payout_cents),
           wagers: bets.sum(:amount_cents)
         }
       end
@@ -55,7 +55,7 @@ module Api
       def serialize_bet(bet)
         {
           id: bet.id,
-          game_name: bet.game&.name || bet.game_session&.game&.name || 'Unknown game',
+          game_name: bet.game&.name || bet.game_session&.game&.name || "Unknown game",
           amount_cents: bet.amount_cents,
           payout_cents: bet.payout_cents,
           status: bet.status,
@@ -68,19 +68,19 @@ module Api
 
         [
           {
-            type: 'deposit',
+            type: "deposit",
             current: settings&.daily_deposit_limit_cents,
-            window: 'daily'
+            window: "daily"
           },
           {
-            type: 'bet',
+            type: "bet",
             current: settings&.daily_bet_limit_cents,
-            window: 'daily'
+            window: "daily"
           },
           {
-            type: 'loss',
+            type: "loss",
             current: settings&.daily_loss_limit_cents,
-            window: 'daily'
+            window: "daily"
           }
         ]
       end
