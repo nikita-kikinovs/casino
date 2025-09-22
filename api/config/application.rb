@@ -33,11 +33,6 @@ module Api
       g.system_tests false
     end
 
-    config.autoload_paths << config.root.join("app/services")
-    config.autoload_paths << config.root.join("app/serializers")
-    config.autoload_paths << config.root.join("app/policies")
-    config.autoload_paths << config.root.join("app/workers")
-
     config.middleware.use Rack::Attack
 
     config.action_dispatch.default_headers.merge!({
